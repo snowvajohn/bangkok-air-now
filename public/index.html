@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bangkok Air Now</title>
+    <meta
+      name="description"
+      content="Live PM2.5 and air-quality view across Bangkok with a real-time map and supporting pollutant data."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Bangkok Air Now</p>
+          <h1>Real-time PM2.5 across Bangkok, mapped for the whole city.</h1>
+          <p class="hero-text">
+            Live Bangkok zone readings with PM2.5 intensity, AQI context, and supporting
+            pollutant data pulled from the internet and refreshed automatically.
+          </p>
+          <div class="hero-actions">
+            <button id="refreshButton" class="button-primary" type="button">Refresh live data</button>
+            <span id="updatedAt" class="updated-at">Loading current feed...</span>
+          </div>
+        </div>
+
+        <div class="hero-metrics">
+          <article class="feature-card emphasis">
+            <span class="feature-label">City PM2.5</span>
+            <strong id="cityPm25">--</strong>
+            <span id="cityStatus" class="feature-subtle">Waiting for live feed</span>
+          </article>
+          <article class="feature-card">
+            <span class="feature-label">U.S. AQI</span>
+            <strong id="cityUsAqi">--</strong>
+            <span class="feature-subtle">Bangkok center</span>
+          </article>
+          <article class="feature-card">
+            <span class="feature-label">24h Shift</span>
+            <strong id="dayShift">--</strong>
+            <span class="feature-subtle">PM2.5 change</span>
+          </article>
+        </div>
+      </header>
+
+      <main class="dashboard">
+        <section class="map-panel">
+          <div class="panel-head">
+            <div>
+              <p class="panel-eyebrow">Bangkok zones</p>
+              <h2>PM2.5 intensity map</h2>
+            </div>
+            <div class="legend">
+              <span><i class="legend-dot good"></i>Clean</span>
+              <span><i class="legend-dot elevated"></i>Elevated</span>
+              <span><i class="legend-dot heavy"></i>Heavy</span>
+              <span><i class="legend-dot severe"></i>Severe</span>
+            </div>
+          </div>
+          <div id="map" aria-label="Bangkok PM2.5 map"></div>
+        </section>
+
+        <aside class="side-column">
+          <section class="panel">
+            <div class="panel-head compact">
+              <div>
+                <p class="panel-eyebrow">Hotspots</p>
+                <h2>Zone snapshot</h2>
+              </div>
+            </div>
+            <div id="zonesList" class="zones-list"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head compact">
+              <div>
+                <p class="panel-eyebrow">Live trend</p>
+                <h2>Last 24 hours</h2>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <svg id="trendChart" viewBox="0 0 640 220" role="img" aria-label="24 hour PM2.5 trend chart"></svg>
+            </div>
+          </section>
+        </aside>
+
+        <section class="metrics-grid">
+          <article class="stat-card">
+            <span class="stat-label">Average PM10</span>
+            <strong id="pm10Value">--</strong>
+            <span class="stat-unit">ug/m3</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Nitrogen Dioxide</span>
+            <strong id="no2Value">--</strong>
+            <span class="stat-unit">ug/m3</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Ozone</span>
+            <strong id="ozoneValue">--</strong>
+            <span class="stat-unit">ug/m3</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Sulphur Dioxide</span>
+            <strong id="so2Value">--</strong>
+            <span class="stat-unit">ug/m3</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Carbon Monoxide</span>
+            <strong id="coValue">--</strong>
+            <span class="stat-unit">ug/m3</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Dust</span>
+            <strong id="dustValue">--</strong>
+            <span class="stat-unit">ug/m3</span>
+          </article>
+        </section>
+
+        <section class="panel notes-panel">
+          <div class="panel-head">
+            <div>
+              <p class="panel-eyebrow">Context</p>
+              <h2>How to read this screen</h2>
+            </div>
+            <p class="source-note">
+              Source: <a id="sourceLink" href="#" target="_blank" rel="noreferrer">Open-Meteo Air Quality API</a>
+            </p>
+          </div>
+          <div class="notes-grid">
+            <article>
+              <span class="note-label">Most affected zone</span>
+              <strong id="worstZone">--</strong>
+            </article>
+            <article>
+              <span class="note-label">Cleanest zone</span>
+              <strong id="cleanestZone">--</strong>
+            </article>
+            <article>
+              <span class="note-label">Coverage</span>
+              <strong id="zoneCount">-- zones</strong>
+            </article>
+            <article>
+              <span class="note-label">Feed type</span>
+              <strong id="feedType">--</strong>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script src="/app.js"></script>
+  </body>
+</html>
